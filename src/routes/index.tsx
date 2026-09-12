@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import {
   Menu,
   X,
@@ -10,9 +13,26 @@ import {
   Star,
   CheckCircle2,
   ChefHat,
+  Quote,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  MessageSquare,
+  ChevronRight,
 } from "lucide-react";
 
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import heroImage from "@/assets/resto-hero.jpg";
 
 export const Route = createFileRoute("/")({
@@ -44,7 +64,18 @@ const navLinks = [
   { label: "Features", href: "#features" },
   { label: "How it Works", href: "#how-it-works" },
   { label: "Pricing", href: "#pricing" },
+  { label: "FAQ", href: "#faq" },
+  { label: "Contact", href: "#contact" },
 ];
+
+const contactSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
+  email: z.string().trim().email("Please enter a valid email").max(255),
+  restaurant: z.string().trim().min(2, "Restaurant name is required").max(100),
+  message: z.string().trim().min(10, "Message must be at least 10 characters").max(1000),
+});
+
+type ContactFormData = z.infer<typeof contactSchema>;
 
 function Index() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -63,7 +94,7 @@ function Index() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-8 md:flex">
+          <nav className="hidden items-center gap-8 lg:flex">
             {navLinks.map((link) => (
               <a
                 key={link.label}
@@ -75,7 +106,7 @@ function Index() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-3 lg:flex">
             <Button variant="ghost" size="sm" asChild>
               <Link to="/login">Log in</Link>
             </Button>
@@ -86,7 +117,7 @@ function Index() {
 
           <button
             type="button"
-            className="inline-flex items-center justify-center rounded-md p-2 text-foreground md:hidden"
+            className="inline-flex items-center justify-center rounded-md p-2 text-foreground lg:hidden"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
           >
@@ -95,7 +126,7 @@ function Index() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="border-t border-border md:hidden">
+          <div className="border-t border-border lg:hidden">
             <div className="mx-auto max-w-7xl space-y-1 px-4 py-4 sm:px-6">
               {navLinks.map((link) => (
                 <a
@@ -291,8 +322,334 @@ function Index() {
           </div>
         </section>
 
-        {/* Pricing Teaser */}
+        {/* Testimonials */}
+        <section className="px-4 py-24 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="mx-auto max-w-2xl text-center">
+              <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                Loved by restaurant owners
+              </h2>
+              <p className="mt-4 text-lg text-muted-foreground">
+                See how Resto helps teams save time and serve more guests.
+              </p>
+            </div>
+
+            <div className="mt-16 grid gap-8 md:grid-cols-3">
+              {[
+                {
+                  quote:
+                    "Resto cut our order errors by half and sped up table turns dramatically. The analytics alone paid for the subscription.",
+                  name: "Anita Sharma",
+                  role: "Owner, Spice Garden",
+                  initials: "AS",
+                },
+                {
+                  quote:
+                    "The floor plan view is a game changer. My hosts seat guests faster and the kitchen never misses a modifier.",
+                  name: "Rahul Mehta",
+                  role: "General Manager, Urban Plate",
+                  initials: "RM",
+                },
+                {
+                  quote:
+                    "We switched from three separate tools to Resto. Everything is connected and our weekend rush is finally manageable.",
+                  name: "Priya Nair",
+                  role: "Co-founder, The Coastal Kitchen",
+                  initials: "PN",
+                },
+              ].map((testimonial) => (
+                <div
+                  key={testimonial.name}
+                  className="relative rounded-2xl border border-border bg-card p-8 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
+                >
+                  <Quote className="absolute right-6 top-6 h-8 w-8 text-primary/20" />
+                  <div className="flex gap-1">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} className="h-4 w-4 fill-primary text-primary" />
+                    ))}
+                  </div>
+                  <p className="mt-4 leading-relaxed text-foreground">{testimonial.quote}</p>
+                  <div className="mt-6 flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent font-display text-sm font-semibold text-accent-foreground">
+                      {testimonial.initials}
+                    </div>
+                    <div>
+                      <div className="font-medium text-foreground">{testimonial.name}</div>
+                      <div className="text-sm text-muted-foreground">{testimonial.role}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Pricing */}
         <section id="pricing" className="px-4 py-24 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="mx-auto max-w-2xl text-center">
+              <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                Simple, transparent pricing
+              </h2>
+              <p className="mt-4 text-lg text-muted-foreground">
+                Start free, then scale as your restaurant grows.
+              </p>
+            </div>
+
+            <div className="mt-16 grid gap-8 lg:grid-cols-3">
+              {[
+                {
+                  name: "Starter",
+                  price: "$0",
+                  period: "/month",
+                  description: "Perfect for single-location cafes and food trucks.",
+                  features: [
+                    "Up to 100 orders/month",
+                    "Basic table management",
+                    "Menu builder",
+                    "Email support",
+                  ],
+                  cta: "Start free",
+                  featured: false,
+                },
+                {
+                  name: "Pro",
+                  price: "$49",
+                  period: "/month",
+                  description: "For growing restaurants that need full control.",
+                  features: [
+                    "Unlimited orders",
+                    "Advanced floor plan",
+                    "Real-time analytics",
+                    "Staff accounts (up to 10)",
+                    "Priority support",
+                  ],
+                  cta: "Start 14-day trial",
+                  featured: true,
+                },
+                {
+                  name: "Enterprise",
+                  price: "Custom",
+                  period: "",
+                  description: "Multi-location chains and hospitality groups.",
+                  features: [
+                    "Everything in Pro",
+                    "Unlimited locations",
+                    "Dedicated account manager",
+                    "Custom integrations",
+                    "SLA & 24/7 phone support",
+                  ],
+                  cta: "Contact sales",
+                  featured: false,
+                },
+              ].map((plan) => (
+                <div
+                  key={plan.name}
+                  className={cn(
+                    "relative flex flex-col rounded-2xl border p-8 shadow-sm transition-all hover:shadow-lg",
+                    plan.featured
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card",
+                  )}
+                >
+                  {plan.featured && (
+                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
+                      Most Popular
+                    </div>
+                  )}
+                  <h3
+                    className={cn(
+                      "font-display text-xl font-semibold",
+                      plan.featured ? "text-primary-foreground" : "text-foreground",
+                    )}
+                  >
+                    {plan.name}
+                  </h3>
+                  <p
+                    className={cn(
+                      "mt-2 text-sm",
+                      plan.featured ? "text-primary-foreground/80" : "text-muted-foreground",
+                    )}
+                  >
+                    {plan.description}
+                  </p>
+                  <div className="mt-4 flex items-baseline">
+                    <span
+                      className={cn(
+                        "font-display text-4xl font-bold",
+                        plan.featured ? "text-primary-foreground" : "text-foreground",
+                      )}
+                    >
+                      {plan.price}
+                    </span>
+                    <span
+                      className={cn(
+                        "ml-1 text-sm",
+                        plan.featured ? "text-primary-foreground/80" : "text-muted-foreground",
+                      )}
+                    >
+                      {plan.period}
+                    </span>
+                  </div>
+                  <ul className="mt-6 flex-1 space-y-3">
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2 text-sm">
+                        <CheckCircle2
+                          className={cn(
+                            "mt-0.5 h-4 w-4 shrink-0",
+                            plan.featured ? "text-primary-foreground" : "text-primary",
+                          )}
+                        />
+                        <span
+                          className={cn(
+                            plan.featured ? "text-primary-foreground/90" : "text-foreground",
+                          )}
+                        >
+                          {feature}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button
+                    className="mt-8 w-full"
+                    variant={plan.featured ? "secondary" : "default"}
+                    asChild
+                  >
+                    <Link to="/login">{plan.cta}</Link>
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="px-4 py-24 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-3xl">
+            <div className="text-center">
+              <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                Frequently asked questions
+              </h2>
+              <p className="mt-4 text-lg text-muted-foreground">
+                Everything you need to know about getting started with Resto.
+              </p>
+            </div>
+
+            <Accordion type="single" collapsible className="mt-12">
+              {[
+                {
+                  question: "How long does setup take?",
+                  answer:
+                    "Most restaurants are up and running within 30 minutes. Import your menu, draw your floor plan, and connect your devices—our onboarding guide walks you through each step.",
+                },
+                {
+                  question: "Can I use Resto on tablets and phones?",
+                  answer:
+                    "Yes. Resto is fully responsive and works on iPads, Android tablets, and phones, so your staff can take orders and manage tables from anywhere in the restaurant.",
+                },
+                {
+                  question: "Is there a contract or setup fee?",
+                  answer:
+                    "No. All plans are month-to-month with no setup fees. You can cancel anytime, and the Starter plan is free forever for small operations.",
+                },
+                {
+                  question: "Do you integrate with POS and payment systems?",
+                  answer:
+                    "Resto integrates with popular POS, payment, and delivery platforms. Enterprise customers can also request custom integrations through our API.",
+                },
+                {
+                  question: "What kind of support do you offer?",
+                  answer:
+                    "Starter plans include email support. Pro plans get priority chat and email support. Enterprise customers receive a dedicated account manager and 24/7 phone support.",
+                },
+              ].map((faq, index) => (
+                <AccordionItem key={index} value={`item-${index}`}>
+                  <AccordionTrigger className="text-left text-base font-medium">
+                    {faq.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground">
+                    {faq.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </section>
+
+        {/* Contact / Demo Form */}
+        <section id="contact" className="px-4 py-24 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+              <div>
+                <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  Book a personalized demo
+                </h2>
+                <p className="mt-4 text-lg text-muted-foreground">
+                  Tell us a little about your restaurant and our team will reach out to schedule a
+                  15-minute walkthrough.
+                </p>
+
+                <div className="mt-8 space-y-6">
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                      <Calendar className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="font-medium text-foreground">15-minute demo</div>
+                      <div className="text-sm text-muted-foreground">
+                        See Resto in action with your workflow
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                      <MessageSquare className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="font-medium text-foreground">Live Q&A</div>
+                      <div className="text-sm text-muted-foreground">
+                        Ask questions tailored to your team
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                      <CheckCircle2 className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="font-medium text-foreground">No commitment</div>
+                      <div className="text-sm text-muted-foreground">
+                        Free trial included after the call
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-10 rounded-2xl border border-border bg-card p-6">
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <Mail className="h-5 w-5 text-primary" />
+                      <span className="text-foreground">hello@resto.app</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Phone className="h-5 w-5 text-primary" />
+                      <span className="text-foreground">+1 (555) 123-4567</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <MapPin className="h-5 w-5 text-primary" />
+                      <span className="text-foreground">123 Market Street, San Francisco, CA</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <ContactForm />
+            </div>
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section className="px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-5xl">
             <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-16 text-center sm:px-16 lg:py-20">
               <div className="absolute left-0 top-0 h-full w-full opacity-10">
@@ -387,12 +744,12 @@ function Index() {
               <h4 className="font-display font-semibold text-foreground">Support</h4>
               <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
                 <li>
-                  <a href="#" className="hover:text-foreground">
-                    Help Center
+                  <a href="#faq" className="hover:text-foreground">
+                    FAQ
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-foreground">
+                  <a href="#contact" className="hover:text-foreground">
                     Contact
                   </a>
                 </li>
@@ -432,3 +789,85 @@ function FeatureCard({
     </div>
   );
 }
+
+function ContactForm() {
+  const [submitted, setSubmitted] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<ContactFormData>({
+    resolver: zodResolver(contactSchema),
+  });
+
+  const onSubmit = async () => {
+    // Simulate form submission. In production, send to your backend or email service.
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    setSubmitted(true);
+  };
+
+  if (submitted) {
+    return (
+      <div className="flex h-full min-h-[420px] flex-col items-center justify-center rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <CheckCircle2 className="h-8 w-8" />
+        </div>
+        <h3 className="mt-6 font-display text-xl font-semibold text-foreground">
+          Thanks for reaching out!
+        </h3>
+        <p className="mt-2 max-w-sm text-muted-foreground">
+          We&apos;ve received your message and will be in touch within 24 hours to schedule your
+          demo.
+        </p>
+        <Button className="mt-6" variant="outline" onClick={() => setSubmitted(false)}>
+          Send another message
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="rounded-2xl border border-border bg-card p-8 shadow-sm"
+    >
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="name">Name</Label>
+          <Input id="name" placeholder="John Doe" {...register("name")} />
+          {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" type="email" placeholder="you@restaurant.com" {...register("email")} />
+          {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+        </div>
+      </div>
+      <div className="mt-6 space-y-2">
+        <Label htmlFor="restaurant">Restaurant name</Label>
+        <Input id="restaurant" placeholder="The Bistro" {...register("restaurant")} />
+        {errors.restaurant && (
+          <p className="text-xs text-destructive">{errors.restaurant.message}</p>
+        )}
+      </div>
+      <div className="mt-6 space-y-2">
+        <Label htmlFor="message">Message</Label>
+        <Textarea
+          id="message"
+          rows={4}
+          placeholder="Tell us about your restaurant and what you'd like to achieve..."
+          {...register("message")}
+        />
+        {errors.message && <p className="text-xs text-destructive">{errors.message.message}</p>}
+      </div>
+      <Button type="submit" className="mt-6 w-full" disabled={isSubmitting}>
+        {isSubmitting ? "Sending..." : "Book a Demo"}
+        {!isSubmitting && <ChevronRight className="ml-1 h-4 w-4" />}
+      </Button>
+      <p className="mt-4 text-center text-xs text-muted-foreground">
+        We respect your privacy and never share your information.
+      </p>
+    </form>
+  );
+}
+
