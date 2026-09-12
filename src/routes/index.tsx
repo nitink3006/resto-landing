@@ -111,7 +111,7 @@ function Index() {
               <Link to="/login">Log in</Link>
             </Button>
             <Button size="sm" asChild>
-              <Link to="/login">Get Started Free</Link>
+              <a href="https://resto-sigma-three.vercel.app/login" rel="noopener noreferrer">Get Started Free</a>
             </Button>
           </div>
 
@@ -143,7 +143,7 @@ function Index() {
                   <Link to="/login">Log in</Link>
                 </Button>
                 <Button asChild>
-                  <Link to="/login">Get Started Free</Link>
+                  <a href="https://resto-sigma-three.vercel.app/login" rel="noopener noreferrer">Get Started Free</a>
                 </Button>
               </div>
             </div>
@@ -176,10 +176,10 @@ function Index() {
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                   <Button size="lg" className="group" asChild>
-                    <Link to="/login">
+                    <a href="https://resto-sigma-three.vercel.app/login" rel="noopener noreferrer">
                       Get Started Free
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </Link>
+                    </a>
                   </Button>
                   <Button size="lg" variant="outline" asChild>
                     <Link to="/login">Book a Demo</Link>
@@ -665,10 +665,10 @@ function Index() {
                 </p>
                 <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                   <Button size="lg" variant="secondary" className="group" asChild>
-                    <Link to="/login">
+                    <a href="https://resto-sigma-three.vercel.app/login" rel="noopener noreferrer">
                       Get Started Free
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </Link>
+                    </a>
                   </Button>
                   <Button
                     size="lg"
