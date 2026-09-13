@@ -111,9 +111,6 @@ function Index() {
           </nav>
 
           <div className="hidden items-center gap-3 lg:flex">
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/login">Log in</Link>
-            </Button>
             <Button size="sm" asChild>
               <a href="https://resto-sigma-three.vercel.app/login" rel="noopener noreferrer">Get Started Free</a>
             </Button>
@@ -143,9 +140,6 @@ function Index() {
                 </a>
               ))}
               <div className="flex flex-col gap-2 pt-4">
-                <Button variant="outline" asChild>
-                  <Link to="/login">Log in</Link>
-                </Button>
                 <Button asChild>
                   <a href="https://resto-sigma-three.vercel.app/login" rel="noopener noreferrer">Get Started Free</a>
                 </Button>
