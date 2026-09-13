@@ -14,7 +14,102 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      plans: {
+        Row: {
+          currency: string
+          description: string
+          features: string[]
+          id: string
+          is_featured: boolean
+          name: string
+          price_monthly: number
+          slug: string
+          sort_order: number
+        }
+        Insert: {
+          currency?: string
+          description?: string
+          features?: string[]
+          id?: string
+          is_featured?: boolean
+          name: string
+          price_monthly?: number
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          currency?: string
+          description?: string
+          features?: string[]
+          id?: string
+          is_featured?: boolean
+          name?: string
+          price_monthly?: number
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          restaurant_name: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          restaurant_name?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          restaurant_name?: string | null
+        }
+        Relationships: []
+      }
+      submissions: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string | null
+          name: string
+          phone: string | null
+          restaurant: string | null
+          status: string
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message?: string | null
+          name: string
+          phone?: string | null
+          restaurant?: string | null
+          status?: string
+          type?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string | null
+          name?: string
+          phone?: string | null
+          restaurant?: string | null
+          status?: string
+          type?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
