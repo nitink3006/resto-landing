@@ -22,6 +22,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 
+import { toast } from "sonner";
+
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,7 +35,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import heroImage from "@/assets/resto-hero.jpg";
+import { supabase } from "@/integrations/supabase/client";
+import heroImage from "@/assets/resto-dashboard.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -72,6 +75,7 @@ const contactSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
   email: z.string().trim().email("Please enter a valid email").max(255),
   restaurant: z.string().trim().min(2, "Restaurant name is required").max(100),
+  phone: z.string().trim().min(6, "Please enter a valid phone number").max(30),
   message: z.string().trim().min(10, "Message must be at least 10 characters").max(1000),
 });
 
@@ -182,7 +186,7 @@ function Index() {
                     </a>
                   </Button>
                   <Button size="lg" variant="outline" asChild>
-                    <Link to="/login">Book a Demo</Link>
+                    <a href="#contact">Book a Demo</a>
                   </Button>
                 </div>
                 <div className="mt-8 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
@@ -202,10 +206,10 @@ function Index() {
                 <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
                   <img
                     src={heroImage}
-                    alt="Resto restaurant management dashboard preview"
+                    alt="Resto dashboard showing revenue, orders and recent order activity"
                     width={1280}
-                    height={720}
-                    className="w-full"
+                    height={800}
+                    className="h-auto w-full"
                     loading="eager"
                   />
                 </div>
@@ -399,47 +403,50 @@ function Index() {
             <div className="mt-16 grid gap-8 lg:grid-cols-3">
               {[
                 {
-                  name: "Starter",
-                  price: "$0",
+                  name: "Free",
+                  price: "₹0",
                   period: "/month",
-                  description: "Perfect for single-location cafes and food trucks.",
+                  description: "Everything a single small kitchen needs to get started.",
                   features: [
                     "Up to 100 orders/month",
-                    "Basic table management",
                     "Menu builder",
+                    "Basic table management",
+                    "QR ordering",
                     "Email support",
                   ],
-                  cta: "Start free",
+                  cta: "Get started free",
                   featured: false,
                 },
                 {
                   name: "Pro",
-                  price: "$49",
+                  price: "₹2,499",
                   period: "/month",
                   description: "For growing restaurants that need full control.",
                   features: [
                     "Unlimited orders",
                     "Advanced floor plan",
                     "Real-time analytics",
+                    "Kitchen display system",
                     "Staff accounts (up to 10)",
                     "Priority support",
                   ],
-                  cta: "Start 14-day trial",
+                  cta: "Start free trial",
                   featured: true,
                 },
                 {
-                  name: "Enterprise",
-                  price: "Custom",
-                  period: "",
-                  description: "Multi-location chains and hospitality groups.",
+                  name: "Business",
+                  price: "₹4,999",
+                  period: "/month",
+                  description: "Multi-location groups and hospitality brands.",
                   features: [
                     "Everything in Pro",
                     "Unlimited locations",
+                    "Multi-branch reporting",
+                    "Custom domain & white-labeling",
+                    "API access",
                     "Dedicated account manager",
-                    "Custom integrations",
-                    "SLA & 24/7 phone support",
                   ],
-                  cta: "Contact sales",
+                  cta: "Start free trial",
                   featured: false,
                 },
               ].map((plan) => (
@@ -515,11 +522,17 @@ function Index() {
                     variant={plan.featured ? "secondary" : "default"}
                     asChild
                   >
-                    <Link to="/login">{plan.cta}</Link>
+                    <Link to="/pricing">{plan.cta}</Link>
                   </Button>
                 </div>
               ))}
             </div>
+
+            <p className="mt-10 text-center text-sm text-muted-foreground">
+              <Link to="/pricing" className="font-medium text-primary hover:underline">
+                Compare all plan details
+              </Link>
+            </p>
           </div>
         </section>
 
@@ -676,7 +689,7 @@ function Index() {
                     className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"
                     asChild
                   >
-                    <Link to="/login">Book a Demo</Link>
+                    <a href="#contact">Book a Demo</a>
                   </Button>
                 </div>
               </div>
@@ -795,14 +808,26 @@ function ContactForm() {
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
   });
 
-  const onSubmit = async () => {
-    // Simulate form submission. In production, send to your backend or email service.
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+  const onSubmit = async (values: ContactFormData) => {
+    const { error } = await supabase.from("submissions").insert({
+      type: "demo",
+      name: values.name,
+      email: values.email,
+      restaurant: values.restaurant,
+      phone: values.phone,
+      message: values.message,
+    });
+    if (error) {
+      toast.error("We couldn't send your request. Please try again.");
+      return;
+    }
+    reset();
     setSubmitted(true);
   };
 
@@ -816,11 +841,11 @@ function ContactForm() {
           Thanks for reaching out!
         </h3>
         <p className="mt-2 max-w-sm text-muted-foreground">
-          We&apos;ve received your message and will be in touch within 24 hours to schedule your
+          We&apos;ve received your request and will be in touch within 24 hours to schedule your
           demo.
         </p>
         <Button className="mt-6" variant="outline" onClick={() => setSubmitted(false)}>
-          Send another message
+          Send another request
         </Button>
       </div>
     );
@@ -829,12 +854,12 @@ function ContactForm() {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="rounded-2xl border border-border bg-card p-8 shadow-sm"
+      className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8"
     >
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="name">Name</Label>
-          <Input id="name" placeholder="John Doe" {...register("name")} />
+          <Input id="name" placeholder="Anita Sharma" {...register("name")} />
           {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
         </div>
         <div className="space-y-2">
@@ -843,15 +868,22 @@ function ContactForm() {
           {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
         </div>
       </div>
-      <div className="mt-6 space-y-2">
-        <Label htmlFor="restaurant">Restaurant name</Label>
-        <Input id="restaurant" placeholder="The Bistro" {...register("restaurant")} />
-        {errors.restaurant && (
-          <p className="text-xs text-destructive">{errors.restaurant.message}</p>
-        )}
+      <div className="mt-6 grid gap-6 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="restaurant">Restaurant name</Label>
+          <Input id="restaurant" placeholder="Spice Garden" {...register("restaurant")} />
+          {errors.restaurant && (
+            <p className="text-xs text-destructive">{errors.restaurant.message}</p>
+          )}
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="phone">Phone</Label>
+          <Input id="phone" type="tel" placeholder="+91 98765 43210" {...register("phone")} />
+          {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
+        </div>
       </div>
       <div className="mt-6 space-y-2">
-        <Label htmlFor="message">Message</Label>
+        <Label htmlFor="message">What would you like to see?</Label>
         <Textarea
           id="message"
           rows={4}
