@@ -516,16 +516,19 @@ function Index() {
                     variant={plan.featured ? "secondary" : "default"}
                     asChild
                   >
-                    <Link to="/pricing">{plan.cta}</Link>
+                    <a href="https://resto-sigma-three.vercel.app/login" rel="noopener noreferrer">
+                      {plan.cta}
+                    </a>
                   </Button>
                 </div>
               ))}
             </div>
 
             <p className="mt-10 text-center text-sm text-muted-foreground">
-              <Link to="/pricing" className="font-medium text-primary hover:underline">
-                Compare all plan details
-              </Link>
+              Have questions about a plan?{" "}
+              <a href="#contact" className="font-medium text-primary hover:underline">
+                Book a demo
+              </a>
             </p>
           </div>
         </section>
