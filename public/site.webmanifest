@@ -1,0 +1,27 @@
+{
+  "name": "RestoOS — Cloud Restaurant Operating System",
+  "short_name": "RestoOS",
+  "description": "Run every table, kitchen ticket, and outlet — without the friction.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0C231A",
+  "theme_color": "#0C231A",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ]
+}
