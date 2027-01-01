@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ensureScrollTrigger, gsap, ScrollTrigger } from "./registerGsap";
 
 const PEAK_HOURS = [
   {
@@ -63,6 +62,8 @@ export function FinanceSection() {
     const section = sectionRef.current;
     const thermal = thermalRef.current;
     if (!section || !thermal || typeof window === "undefined") return;
+
+    ensureScrollTrigger();
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const kpiCounters = Array.from(section.querySelectorAll<HTMLElement>(".kpi-counter"));

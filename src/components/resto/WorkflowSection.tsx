@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ensureScrollTrigger, gsap, ScrollTrigger } from "./registerGsap";
 
 interface WorkflowSectionProps {
   onScrollToY: (targetY: number) => void;
@@ -110,6 +109,8 @@ export function WorkflowSection({ onScrollToY }: WorkflowSectionProps) {
     const pinEl = pinRef.current;
     const spineEl = spineRef.current;
     if (!pinEl || !spineEl || typeof window === "undefined") return;
+
+    ensureScrollTrigger();
 
     const mm = gsap.matchMedia();
 

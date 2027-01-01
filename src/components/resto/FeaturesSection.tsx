@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ensureScrollTrigger, gsap, ScrollTrigger } from "./registerGsap";
 
 export function FeaturesSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -9,6 +8,8 @@ export function FeaturesSection() {
     const section = sectionRef.current;
     if (!section || typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    ensureScrollTrigger();
 
     const cards = Array.from(section.querySelectorAll<HTMLElement>(".bento-card"));
     const cleanups: Array<() => void> = [];

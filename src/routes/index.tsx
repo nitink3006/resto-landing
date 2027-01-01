@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ensureScrollTrigger, gsap, ScrollTrigger } from "@/components/resto/registerGsap";
 import Lenis from "lenis";
 
 import { Navbar } from "@/components/resto/Navbar";
@@ -65,7 +64,7 @@ function Index() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    gsap.registerPlugin(ScrollTrigger);
+    ensureScrollTrigger();
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cleanups: Array<() => void> = [];
